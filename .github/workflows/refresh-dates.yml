@@ -53,3 +53,16 @@ jobs:
           gh workflow run deploy-ftp.yml -f mode=root --ref main
           echo "Hash: ${{ steps.hash.outputs.current }}" >> "$GITHUB_STEP_SUMMARY"
           echo "Status: **deploy triggered**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keepalive — re-enable this scheduled workflow
+        # GitHub disables schedule workflows after 60 days of repo inactivity.
+        # Re-enabling via the REST API on each scheduled run keeps the cron alive
+        # (idempotent, no dummy commit, no third-party action).
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --method PUT \
+            -H "Accept: application/vnd.github+json" \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/refresh-dates.yml/enable" \
+            || true
