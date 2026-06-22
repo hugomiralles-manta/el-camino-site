@@ -5,16 +5,43 @@
  */
 
 export type DateEntry = {
-  date: string;             // YYYY-MM-DD
+  date: string;             // YYYY-MM-DD (normalized from ISO or DD/MM/YYYY)
   ville: string;
   lieu: string;
   heure: string;            // empty string if absent
   prix: string;             // empty string if absent
-  lien_reservation: string; // empty string if absent
+  reservation_url: string;  // booking link (https:// normalized); empty if none given
+  reservation_note: string; // free-text reservation info; empty if a URL was given
 };
 
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const URL_RE = /^https?:\/\//;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const FR_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+const URL_RE = /^https?:\/\//i;
+// Bare domain without scheme, e.g. "www.smart-cabaret.fr" — single token with a TLD.
+const BARE_DOMAIN_RE = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+
+/** Accept ISO (YYYY-MM-DD) or French (DD/MM/YYYY); return ISO, or null if neither. */
+function normalizeDate(raw: string): string | null {
+  const s = raw.trim();
+  if (ISO_DATE_RE.test(s)) return s;
+  const m = FR_DATE_RE.exec(s);
+  if (!m) return null;
+  const [, d, mo, y] = m;
+  return `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
+/**
+ * The `lien_reservation` column is filled either with a booking URL or with
+ * free-text info ("Sans réservation", "Possibilité de repas, Tél…"). Classify
+ * the two so a non-URL value never drops the row: URL → button, else → note.
+ */
+function classifyReservation(raw: string): { url: string; note: string } {
+  const s = raw.trim();
+  if (!s) return { url: '', note: '' };
+  if (URL_RE.test(s)) return { url: s, note: '' };
+  if (!/\s/.test(s) && BARE_DOMAIN_RE.test(s)) return { url: `https://${s}`, note: '' };
+  return { url: '', note: s };
+}
 
 /** Minimal RFC 4180 CSV parser (handles quoted fields with commas/quotes/newlines). */
 function parseCsv(text: string): string[][] {
@@ -49,21 +76,21 @@ function parseCsv(text: string): string[][] {
 }
 
 function validate(row: Record<string, string>): DateEntry | null {
-  const date = (row.date ?? '').trim();
-  if (!DATE_RE.test(date)) return null;
+  const date = normalizeDate(row.date ?? '');
+  if (!date) return null;
   if (Number.isNaN(new Date(date).getTime())) return null;
   const ville = (row.ville ?? '').trim();
   const lieu = (row.lieu ?? '').trim();
   if (!ville || !lieu) return null;
-  const lien = (row.lien_reservation ?? '').trim();
-  if (lien && !URL_RE.test(lien)) return null;
+  const { url, note } = classifyReservation(row.lien_reservation ?? '');
   return {
     date,
     ville,
     lieu,
     heure: (row.heure ?? '').trim(),
     prix: (row.prix ?? '').trim(),
-    lien_reservation: lien,
+    reservation_url: url,
+    reservation_note: note,
   };
 }
 

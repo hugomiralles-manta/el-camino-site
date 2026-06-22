@@ -38,7 +38,7 @@ const { upcoming, past } = await loadDates();
   <PageSection title="Prochaines dates" background="warm">
     {upcoming.length > 0 ? (
       <ul class="upcoming-list">
-        {upcoming.map(({ date, ville, lieu, heure, prix, lien_reservation }) => (
+        {upcoming.map(({ date, ville, lieu, heure, prix, reservation_url, reservation_note }) => (
           <li class="upcoming-list__item">
             <div class="upcoming-list__date">
               <span class="upcoming-list__date-text">{formatDate(date)}</span>
@@ -48,10 +48,11 @@ const { upcoming, past } = await loadDates();
               <p class="upcoming-list__venue">{lieu}</p>
               <p class="upcoming-list__city">{ville}</p>
               {prix && <p class="upcoming-list__price">{prix}</p>}
+              {reservation_note && <p class="upcoming-list__note">{reservation_note}</p>}
             </div>
-            {lien_reservation && (
+            {reservation_url && (
               <a
-                href={lien_reservation}
+                href={reservation_url}
                 class="upcoming-list__cta"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -271,6 +272,14 @@ const { upcoming, past } = await loadDates();
     color: var(--color-text-muted);
     margin: var(--space-1) 0 0;
     font-style: italic;
+  }
+  /* Free-text reservation info (when no booking URL). Preserve sheet line breaks. */
+  .upcoming-list__note {
+    font-family: var(--font-family);
+    font-size: var(--text-xs);
+    color: var(--color-text-light);
+    margin: var(--space-2) 0 0;
+    white-space: pre-line;
   }
   .upcoming-list__cta {
     display: inline-block;
