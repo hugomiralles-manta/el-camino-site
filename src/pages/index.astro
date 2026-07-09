@@ -100,6 +100,19 @@ const base = import.meta.env.BASE_URL;
     </div>
   </PageSection>
 
+  <!-- CTA Soutenir -->
+  <section class="support-band">
+    <div class="support-band__inner">
+      <h2 class="support-band__title">Soutenir la compagnie</h2>
+      <p class="support-band__subtitle">
+        Vous avez aimé le spectacle ? Aidez-nous à le faire voyager.
+      </p>
+      <Button href={`${base}soutenir/`} variant="primary">
+        Soutenir El Camino
+      </Button>
+    </div>
+  </section>
+
   <!-- CTA Contact -->
   <section class="contact-band">
     <div class="contact-band__inner">
@@ -220,6 +233,32 @@ const base = import.meta.env.BASE_URL;
   .company-preview__cta {
     display: flex;
     justify-content: center;
+  }
+
+  /* ---- Support band ------------------------------------------------------- */
+  .support-band {
+    background-color: var(--color-bg-warm);
+    text-align: center;
+    padding: var(--space-12) var(--space-5);
+  }
+  .support-band__inner {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .support-band__title {
+    font-family: var(--font-family);
+    font-style: italic;
+    font-weight: var(--weight-normal);
+    color: var(--color-primary);
+    font-size: var(--text-xl);
+    line-height: var(--leading-tight);
+    margin: 0 0 var(--space-3);
+  }
+  .support-band__subtitle {
+    font-family: var(--font-family);
+    font-size: var(--text-base);
+    color: var(--color-text-light);
+    margin: 0 0 var(--space-6);
   }
 
   /* ---- Contact band ------------------------------------------------------- */

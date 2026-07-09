@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PageSection from '../components/layout/PageSection.astro';
+import Card from '../components/ui/Card.astro';
+import Button from '../components/ui/Button.astro';
+import { company } from '../content/company';
+import { support } from '../content/support';
+
+const base = import.meta.env.BASE_URL;
+const campaignUrl = support.campaignUrl;
+---
+
+<BaseLayout
+  title="Soutenir"
+  description="Soutenez la Cie Fusibles & Dentelles et la tournée du spectacle El Camino."
+>
+  <Header />
+
+  <PageSection label="Soutenir" title="Soutenir la compagnie" background="warm" align="center">
+    <div class="support">
+      <p class="support__intro">
+        Chaque don nous aide à faire vivre El Camino sur les routes : la création,
+        les répétitions, les kilomètres. Merci d'être là.
+      </p>
+
+      <Card>
+        {campaignUrl ? (
+          <Fragment>
+            <h2 class="support__title">Faire un don</h2>
+            <p class="support__text">
+              La collecte est ouverte. Le paiement est sécurisé et votre reçu vous est
+              envoyé directement par HelloAsso.
+            </p>
+            <div class="support__actions">
+              <Button href={campaignUrl} variant="primary" external={true}>
+                Faire un don sur HelloAsso
+              </Button>
+            </div>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <h2 class="support__title">La collecte ouvre très bientôt</h2>
+            <p class="support__text">
+              Notre collecte de dons en ligne est en cours de validation. Elle sera
+              accessible depuis cette page d'ici quelques jours, à cette même adresse.
+            </p>
+            <p class="support__text">
+              En attendant, écrivez-nous ou suivez nos actualités sur les réseaux.
+            </p>
+            <div class="support__actions">
+              <Button href={`${base}contact/`} variant="primary">
+                Nous contacter
+              </Button>
+              <Button href={company.social.facebook} variant="outline" external={true}>
+                Facebook
+              </Button>
+              <Button href={company.social.instagram} variant="outline" external={true}>
+                Instagram
+              </Button>
+            </div>
+          </Fragment>
+        )}
+      </Card>
+
+      <p class="support__back">
+        <a href={base}>Découvrir la compagnie et le spectacle</a>
+      </p>
+    </div>
+  </PageSection>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .support {
+    max-width: var(--width-content);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .support__intro {
+    font-family: var(--font-family);
+    font-size: var(--text-md);
+    color: var(--color-text-light);
+    line-height: var(--leading-relaxed);
+    margin: 0 auto var(--space-12);
+    max-width: 640px;
+  }
+
+  .support__title {
+    font-family: var(--font-family);
+    font-style: italic;
+    font-weight: var(--weight-normal);
+    color: var(--color-primary);
+    font-size: var(--text-lg);
+    line-height: var(--leading-tight);
+    margin: 0 0 var(--space-6);
+  }
+
+  .support__text {
+    font-family: var(--font-family);
+    font-size: var(--text-base);
+    color: var(--color-text-light);
+    line-height: var(--leading-relaxed);
+    margin: 0 0 var(--space-5);
+  }
+
+  .support__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .support__back {
+    font-family: var(--font-family);
+    font-size: var(--text-sm);
+    margin: var(--space-10) 0 0;
+  }
+
+  .support__back a {
+    color: var(--color-text-light);
+  }
+
+  .support__back a:hover {
+    color: var(--color-primary);
+  }
+</style>

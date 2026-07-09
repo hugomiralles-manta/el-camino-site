@@ -11,6 +11,7 @@ const navLinks = [
   { href: `${base}compagnie/`, label: 'La compagnie' },
   { href: `${base}calendrier/`, label: 'Calendrier' },
   { href: `${base}contact/`, label: 'Contact' },
+  { href: `${base}soutenir/`, label: 'Soutenir' },
 ];
 
 const currentPath = Astro.url.pathname;
@@ -29,7 +30,7 @@ const currentPath = Astro.url.pathname;
     </a>
 
     <!-- Navigation desktop -->
-    <nav class="hidden md:flex items-center gap-6">
+    <nav class="hidden md:flex items-center gap-4 lg:gap-6">
       {navLinks.map(({ href, label }) => (
         <a
           href={href}
