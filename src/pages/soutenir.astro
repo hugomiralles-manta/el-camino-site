@@ -10,6 +10,9 @@ import { support } from '../content/support';
 
 const base = import.meta.env.BASE_URL;
 const campaignUrl = support.campaignUrl;
+// The widget displays in the visitor's browser language (Accept-Language);
+// no URL parameter overrides it (`lg`/`lang` tested ineffective, 2026-07).
+const widgetUrl = campaignUrl ? `${campaignUrl}/widget` : null;
 ---
 
 <BaseLayout
@@ -25,44 +28,47 @@ const campaignUrl = support.campaignUrl;
         les répétitions, les kilomètres. Merci d'être là.
       </p>
 
-      <Card>
-        {campaignUrl ? (
-          <Fragment>
-            <h2 class="support__title">Faire un don</h2>
-            <p class="support__text">
-              La collecte est ouverte. Le paiement est sécurisé et votre reçu vous est
-              envoyé directement par HelloAsso.
-            </p>
-            <div class="support__actions">
-              <Button href={campaignUrl} variant="primary" external={true}>
-                Faire un don sur HelloAsso
-              </Button>
-            </div>
-          </Fragment>
-        ) : (
-          <Fragment>
-            <h2 class="support__title">La collecte ouvre très bientôt</h2>
-            <p class="support__text">
-              Notre collecte de dons en ligne est en cours de validation. Elle sera
-              accessible depuis cette page d'ici quelques jours, à cette même adresse.
-            </p>
-            <p class="support__text">
-              En attendant, écrivez-nous ou suivez nos actualités sur les réseaux.
-            </p>
-            <div class="support__actions">
-              <Button href={`${base}contact/`} variant="primary">
-                Nous contacter
-              </Button>
-              <Button href={company.social.facebook} variant="outline" external={true}>
-                Facebook
-              </Button>
-              <Button href={company.social.instagram} variant="outline" external={true}>
-                Instagram
-              </Button>
-            </div>
-          </Fragment>
-        )}
-      </Card>
+      {campaignUrl && widgetUrl ? (
+        <Fragment>
+          <div class="support__widget">
+            <iframe
+              id="haWidget"
+              src={widgetUrl}
+              title="Formulaire de don HelloAsso — Cie Fusibles & Dentelles"
+              allowtransparency="true"
+              loading="lazy"
+            ></iframe>
+          </div>
+          <p class="support__fallback">
+            Le formulaire ne s'affiche pas ?
+            <a href={campaignUrl} target="_blank" rel="noopener noreferrer">
+              Faire un don directement sur HelloAsso
+            </a>
+          </p>
+        </Fragment>
+      ) : (
+        <Card>
+          <h2 class="support__title">La collecte ouvre très bientôt</h2>
+          <p class="support__text">
+            Notre collecte de dons en ligne est en cours de validation. Elle sera
+            accessible depuis cette page d'ici quelques jours, à cette même adresse.
+          </p>
+          <p class="support__text">
+            En attendant, écrivez-nous ou suivez nos actualités sur les réseaux.
+          </p>
+          <div class="support__actions">
+            <Button href={`${base}contact/`} variant="primary">
+              Nous contacter
+            </Button>
+            <Button href={company.social.facebook} variant="outline" external={true}>
+              Facebook
+            </Button>
+            <Button href={company.social.instagram} variant="outline" external={true}>
+              Instagram
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <p class="support__back">
         <a href={base}>Découvrir la compagnie et le spectacle</a>
@@ -75,7 +81,9 @@ const campaignUrl = support.campaignUrl;
 
 <style>
   .support {
-    max-width: var(--width-content);
+    /* Wider than --width-content so the HelloAsso widget keeps its
+       two-column layout; text blocks below constrain themselves. */
+    max-width: 960px;
     margin: 0 auto;
     text-align: center;
   }
@@ -113,6 +121,36 @@ const campaignUrl = support.campaignUrl;
     justify-content: center;
     gap: var(--space-3);
     margin-top: var(--space-8);
+  }
+
+  .support__widget {
+    border-radius: var(--radius-md, 8px);
+    overflow: hidden;
+  }
+
+  .support__widget iframe {
+    display: block;
+    width: 100%;
+    height: 1350px;
+    border: none;
+  }
+
+  @media (min-width: 768px) {
+    .support__widget iframe {
+      height: 1050px;
+    }
+  }
+
+  .support__fallback {
+    font-family: var(--font-family);
+    font-size: var(--text-sm);
+    color: var(--color-text-light);
+    margin: var(--space-6) 0 0;
+  }
+
+  .support__fallback a {
+    color: var(--color-primary);
+    margin-left: 0.35em;
   }
 
   .support__back {
